@@ -51,7 +51,7 @@ function Toolbar() {
       {/* Brand */}
       <div className="flex items-center gap-2.5 mr-3">
         <span className="text-[#60a5fa] text-lg">◈</span>
-        <span className="text-sm font-bold text-slate-200 tracking-tight font-sans">
+        <span className="text-2xl font-bold text-slate-200 tracking-tight font-sans">
           HR Workflow
         </span>
         <span className="text-[10px] text-slate-600 bg-[#0f172a] px-2 py-0.5 rounded border border-border font-mono">
