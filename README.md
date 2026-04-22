@@ -1,154 +1,180 @@
 # HR Workflow Designer
 
-A production-grade visual workflow builder for HR processes — built with React, TypeScript, React Flow, and Zustand.
+## 🚀 Overview
+
+The HR Workflow Designer is a visual workflow builder that enables users to design, validate, and simulate HR processes such as onboarding, approvals, and automated tasks.
+
+The application is built using **React, TypeScript, React Flow, and Zustand**, focusing on modular architecture, scalability, and clean state management.
 
 ---
 
-## 1. Architecture Overview
+## 🧱 Architecture
 
-The application follows a clean **layered architecture**:
+The application follows a layered, modular architecture:
 
-```
-UI Layer        → React components (canvas, nodes, forms, sidebar, simulation)
-Logic Layer     → Custom hooks (useWorkflow), utils (validation, serializer)
-State Layer     → Zustand store (workflowStore)
-Data Layer      → Mock API (mockApi.ts)
-Type Layer      → Shared TypeScript types (workflowTypes.ts, nodeConfig.ts)
-```
+- **UI Layer** → React components (Canvas, Nodes, Sidebar, Forms, Simulation Panel)
+- **Logic Layer** → Custom hooks (`useWorkflow`), utilities (validation, serialization)
+- **State Layer** → Zustand store (`workflowStore`)
+- **Data Layer** → Mock API (`mockApi.ts`)
+- **Type Layer** → Shared TypeScript definitions (`workflowTypes.ts`, `nodeConfig.ts`)
 
-Key architectural principles:
-- **Separation of concerns**: UI components never talk to the store directly — they go through `useWorkflow` hook or use scoped store selectors.
-- **Co-location**: Node visual config lives in `nodeConfig.ts` alongside types; form schema is data-driven, not hardcoded in components.
-- **Immutable state**: All Zustand mutations create new arrays/objects; no in-place mutations.
-- **Undo/Redo via snapshot stack**: Full state snapshots stored in `undoStack` / `redoStack` arrays (capped at 50 entries each).
+### Key Design Principles
+
+- **Separation of Concerns**: UI components are decoupled from state logic via hooks and store selectors
+- **Data-driven Design**: Node configuration and forms are defined via schema (`nodeConfig.ts`)
+- **Immutable State Updates**: All state changes create new objects (no mutations)
+- **Scalability**: Adding new node types requires minimal changes
 
 ---
 
-## 2. Folder Structure
+## 📁 Folder Structure
 
 ```
 src/
 ├── components/
-│   ├── canvas/
-│   │   └── WorkflowCanvas.tsx     # React Flow integration, drag-drop, edge/node wiring
-│   ├── nodes/
-│   │   ├── BaseNode.tsx           # Shared node shell (handles, error state, selection ring)
-│   │   ├── StartNode.tsx
-│   │   ├── TaskNode.tsx
-│   │   ├── ApprovalNode.tsx
-│   │   ├── AutomationNode.tsx
-│   │   └── EndNode.tsx
-│   ├── forms/
-│   │   ├── DynamicForm.tsx        # Renders fields from config schema
-│   │   └── NodeFormPanel.tsx      # Sidebar panel shown on node selection
-│   ├── sidebar/
-│   │   └── NodeSidebar.tsx        # Drag source palette
-│   └── sandbox/
-│       └── SimulationPanel.tsx    # Run button + execution log stream
-├── store/
-│   └── workflowStore.ts           # Zustand store: nodes, edges, undo/redo, validation
-├── api/
-│   └── mockApi.ts                 # Mock GET /automations & POST /simulate
-├── hooks/
-│   └── useWorkflow.ts             # Encapsulates all canvas interactions
-├── types/
-│   ├── workflowTypes.ts           # Core domain types
-│   └── nodeConfig.ts              # Visual + form schema per node type
-└── utils/
-    ├── validation.ts              # Cycle detection, connectivity, required fields
-    └── serializer.ts              # JSON export/import
+│   ├── canvas/         # React Flow integration
+│   ├── nodes/          # Custom node components
+│   ├── forms/          # Dynamic form + configuration panel
+│   ├── sidebar/        # Node palette
+│   └── sandbox/        # Simulation panel
+├── store/              # Zustand store
+├── hooks/              # Business logic (useWorkflow)
+├── api/                # Mock API
+├── types/              # TypeScript types + node config
+└── utils/              # Validation + serialization
 ```
 
 ---
 
-## 3. How to Run
+## ⚙️ Features Implemented
 
-**Prerequisites**: Node.js 18+ and npm/pnpm/yarn
+### Core Features
+
+- Drag-and-drop workflow builder
+- 5 node types:
+  - Start, Task, Approval, Automation, End
+
+- Node-to-node connections via edges
+- Node selection and dynamic configuration panel
+- Node and edge deletion
+- Centralized state management (Zustand)
+
+---
+
+### Validation Engine
+
+- Exactly one Start node required
+- At least one End node required
+- Cycle detection (DFS-based)
+- Disconnected node detection
+- Required field validation per node
+- Visual error highlighting
+
+---
+
+### Simulation
+
+- Step-by-step workflow execution
+- BFS-based traversal
+- Async execution with logs
+- Node-specific execution messages
+
+---
+
+### State Management
+
+- Zustand store with actions
+- Undo / Redo (snapshot-based, 50 levels)
+- Clean separation of UI and logic
+
+---
+
+### Bonus Features
+
+- Export workflow as JSON
+- Import workflow from JSON
+- MiniMap and zoom controls (React Flow)
+- Collapsible simulation panel
+- Live node preview (subtitle updates)
+- Clean dark UI (Tailwind CSS)
+
+---
+
+## ▶️ How to Run
+
+### Prerequisites
+
+- Node.js (v18 or above)
+- npm / yarn / pnpm
+
+### Steps
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start dev server
 npm run dev
-
-# 3. Open in browser
-# http://localhost:5173
 ```
 
-**Build for production:**
-```bash
-npm run build
-npm run preview
-```
+Open in browser:
+http://localhost:5173
 
 ---
 
-## 4. Design Decisions
+## 🧠 Design Decisions
 
-### React Flow (not custom canvas)
-React Flow provides robust handle-based connection, built-in drag-and-drop, MiniMap, Controls, and keyboard shortcuts out of the box. Building an equivalent from scratch would be ~1000+ lines with worse UX.
+### React Flow
 
-### Zustand over Redux / Context
-Zustand gives a flat, composable store with minimal boilerplate. No providers needed at the root, and slices are trivial to extend. The store exposes direct actions rather than dispatching action objects — this keeps call sites simple and type-safe.
+Chosen for its robust node-based UI capabilities, built-in drag/drop, edge handling, and minimap support.
 
-### Data-driven forms (`nodeConfig.ts`)
-Form fields are declared as a `FormField[]` config array per node type. `DynamicForm` renders them generically. Adding a new node type requires only adding a config entry — no new form component needed.
+### Zustand (State Management)
 
-### Snapshot-based Undo/Redo
-Full deep-cloned snapshots are pushed before every mutating action. This is simple and correct for a canvas of this scale. For very large workflows (1000+ nodes) a diff/patch approach would be more efficient.
+Selected over Redux for:
 
-### Validation on demand
-Validation runs explicitly (via "Validate" button or before simulation), not on every keystroke. This avoids noisy red borders while editing and keeps validation a deliberate action.
+- Minimal boilerplate
+- Simpler API
+- Better performance for localized updates
 
----
+### Data-Driven Forms
 
-## 5. Core Features Implemented
+Node configuration is defined via schema (`nodeConfig.ts`), allowing dynamic rendering of forms without hardcoding UI logic.
 
-| Feature | Status |
-|---|---|
-| Drag-and-drop nodes from sidebar | ✅ |
-| Connect nodes with edges (React Flow handles) | ✅ |
-| Delete nodes (Delete key, button) | ✅ |
-| Delete edges (Delete key, React Flow selection) | ✅ |
-| 5 custom node types with distinct visuals | ✅ |
-| Dynamic form panel per node type | ✅ |
-| Controlled form components | ✅ |
-| Zustand state management | ✅ |
-| Mock API (automations + simulate) | ✅ |
-| Async simulation with step-by-step logs | ✅ |
-| Validation: exactly 1 Start | ✅ |
-| Validation: at least 1 End | ✅ |
-| Validation: disconnected node detection | ✅ |
-| Validation: cycle detection (DFS) | ✅ |
-| Required-field validation per node | ✅ |
+### Undo/Redo via Snapshots
+
+State snapshots are stored before each mutation for simplicity and reliability.
+
+### Validation Strategy
+
+Validation is triggered explicitly (not on every keystroke) to improve user experience and avoid noise.
 
 ---
 
-## 6. Bonus Features Implemented
+## 🧾 What I Completed vs Future Work
 
-| Bonus Feature | Status |
-|---|---|
-| Export workflow as JSON file | ✅ |
-| Import workflow from JSON file | ✅ |
-| Visual validation feedback (red borders, error messages in node) | ✅ |
-| React Flow MiniMap | ✅ |
-| React Flow Controls (zoom, fit view) | ✅ |
-| Undo / Redo (stack-based, 50 levels) | ✅ |
-| Node selection highlights with glow | ✅ |
-| Node subtitle (live preview of config) | ✅ |
-| Collapsible simulation panel | ✅ |
+### ✅ Completed
+
+- Fully functional drag-and-drop workflow builder
+- Node connection and deletion
+- Dynamic node configuration panel
+- Workflow validation (start/end, cycles, disconnected nodes)
+- Step-by-step simulation with logs
+- Undo/Redo system
+- Import/Export functionality
+- Modular architecture with Zustand and React Flow
 
 ---
 
-## 7. What Could Be Improved
+### 🔮 Future Improvements
 
-- **Edge labels**: Show condition labels on edges (e.g., Approved / Rejected branches from Approval nodes).
-- **Node templates**: Pre-built workflow templates (Onboarding, Offboarding, Leave Approval) loadable from the sidebar.
-- **Persistence**: `localStorage` or IndexedDB to persist the graph across page refreshes.
-- **Diff-based undo**: Replace snapshot stack with structural diffs for large workflow performance.
-- **Backend integration**: Replace mock API with real REST/GraphQL endpoints; add auth.
-- **Testing**: Unit tests for validation.ts, serializer.ts; integration tests for the store; E2E with Playwright.
-- **Accessibility**: Full keyboard navigation for the canvas and ARIA labels on all interactive elements.
-- **Multi-select operations**: Bulk move, delete, or configure multiple selected nodes at once.
-- **Parallel branches**: Visual support for AND/OR split nodes to model concurrent workflow paths.
+- Backend integration (persist workflows)
+- Role-based access (HR, Admin, Manager)
+- Pre-built workflow templates
+- Real-time collaboration (multi-user editing)
+- Auto-layout algorithms for large graphs
+- Edge labels for conditional flows
+- Accessibility improvements (keyboard navigation, ARIA)
+- Performance optimization using diff-based undo
+
+---
+
+## 👨‍💻 Author
+
+Rajdeep Singh Arora
