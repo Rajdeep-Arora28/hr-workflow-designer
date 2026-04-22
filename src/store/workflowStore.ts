@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from "zustand";
 import type {
   WorkflowStore,
   WorkflowNode,
@@ -6,13 +6,19 @@ import type {
   NodeType,
   ValidationResult,
   HistorySnapshot,
-} from '@/types/workflowTypes';
-import { NODE_CONFIG } from '@/types/nodeConfig';
-import { validateWorkflow as runValidation, applyValidationToNodes } from '@/utils/validation';
+} from "@/types/workflowTypes";
+import { NODE_CONFIG } from "@/types/nodeConfig";
+import {
+  validateWorkflow as runValidation,
+  applyValidationToNodes,
+} from "@/utils/validation";
 
 const MAX_HISTORY = 50;
 
-function snapshot(nodes: WorkflowNode[], edges: WorkflowEdge[]): HistorySnapshot {
+function snapshot(
+  nodes: WorkflowNode[],
+  edges: WorkflowEdge[],
+): HistorySnapshot {
   return {
     nodes: JSON.parse(JSON.stringify(nodes)) as WorkflowNode[],
     edges: JSON.parse(JSON.stringify(edges)) as WorkflowEdge[],
@@ -36,8 +42,8 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
   addNode: (type: NodeType, position: { x: number; y: number }) => {
     const { nodes, edges, undoStack } = get();
 
-    if (type === 'start' && nodes.some(n => n.type === 'start')) {
-      console.warn('Only one Start node is allowed.');
+    if (type === "start" && nodes.some((n) => n.type === "start")) {
+      console.warn("Only one Start node is allowed.");
       return;
     }
 
@@ -64,8 +70,8 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
   updateNodeConfig: (id: string, config: Record<string, unknown>) => {
     const { nodes, edges, undoStack } = get();
     set({
-      nodes: nodes.map(n =>
-        n.id === id ? { ...n, data: { ...n.data, config } } : n
+      nodes: nodes.map((n) =>
+        n.id === id ? { ...n, data: { ...n.data, config } } : n,
       ),
       undoStack: [...undoStack.slice(-MAX_HISTORY), snapshot(nodes, edges)],
       redoStack: [],
@@ -74,16 +80,20 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
   },
 
   updateNodePosition: (id: string, position: { x: number; y: number }) => {
-    set(state => ({
-      nodes: state.nodes.map(n => (n.id === id ? { ...n, position } : n)),
-    }));
+    const { nodes, edges, undoStack } = get();
+    set({
+      nodes: nodes.map((n) => (n.id === id ? { ...n, position } : n)),
+      undoStack: [...undoStack.slice(-MAX_HISTORY), snapshot(nodes, edges)],
+      redoStack: [],
+      validationResult: null,
+    });
   },
 
   deleteNode: (id: string) => {
     const { nodes, edges, undoStack } = get();
     set({
-      nodes: nodes.filter(n => n.id !== id),
-      edges: edges.filter(e => e.source !== id && e.target !== id),
+      nodes: nodes.filter((n) => n.id !== id),
+      edges: edges.filter((e) => e.source !== id && e.target !== id),
       selectedNodeId: get().selectedNodeId === id ? null : get().selectedNodeId,
       undoStack: [...undoStack.slice(-MAX_HISTORY), snapshot(nodes, edges)],
       redoStack: [],
@@ -99,7 +109,9 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
 
   addEdge: (edge: WorkflowEdge) => {
     const { edges, nodes, undoStack } = get();
-    const duplicate = edges.some(e => e.source === edge.source && e.target === edge.target);
+    const duplicate = edges.some(
+      (e) => e.source === edge.source && e.target === edge.target,
+    );
     if (duplicate) return;
     set({
       edges: [...edges, edge],
@@ -112,7 +124,7 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
   deleteEdge: (id: string) => {
     const { edges, nodes, undoStack } = get();
     set({
-      edges: edges.filter(e => e.id !== id),
+      edges: edges.filter((e) => e.id !== id),
       undoStack: [...undoStack.slice(-MAX_HISTORY), snapshot(nodes, edges)],
       redoStack: [],
       validationResult: null,
@@ -143,7 +155,10 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
     const { nodes } = get();
     set({
       validationResult: null,
-      nodes: nodes.map(n => ({ ...n, data: { ...n.data, validationErrors: [] } })),
+      nodes: nodes.map((n) => ({
+        ...n,
+        data: { ...n.data, validationErrors: [] },
+      })),
     });
   },
 

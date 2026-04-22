@@ -1,8 +1,5 @@
 import { useCallback, useMemo, type DragEvent } from "react";
 import ReactFlow, {
-  Background,
-  Controls,
-  MiniMap,
   BackgroundVariant,
   type NodeTypes,
   type EdgeTypes,
@@ -11,7 +8,12 @@ import ReactFlow, {
   type Connection,
   addEdge as rfAddEdge,
   type Edge,
+  MarkerType,
 } from "reactflow";
+import { Background } from "@reactflow/background";
+import { Controls } from "@reactflow/controls";
+import { MiniMap } from "@reactflow/minimap";
+// @ts-ignore
 import "reactflow/dist/style.css";
 
 import { useWorkflowStore } from "@/store/workflowStore";
@@ -65,7 +67,7 @@ export function WorkflowCanvas() {
         ...e,
         type: "smoothstep",
         style: { stroke: "#334155", strokeWidth: 2 },
-        markerEnd: { type: "arrowclosed" as const, color: "#475569" },
+        markerEnd: { type: MarkerType.ArrowClosed, color: "#475569" },
       })),
     [edges],
   );
@@ -180,7 +182,7 @@ export function WorkflowCanvas() {
       >
         <Background
           variant={BackgroundVariant.Dots}
-          gap={35}
+          gap={3}
           size={1}
           color="#1e293b"
         />
